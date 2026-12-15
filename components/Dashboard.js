@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import GapChart from "./GapChart";
+import Logo from "./Logo";
 
 const THEMES = [
   { v: "", l: "Any theme" },
@@ -91,7 +92,7 @@ export default function Dashboard() {
   return (
     <div className="app">
       <header className="appbar">
-        <a href="/" className="brand">Basket Builder</a>
+        <a href="/" className="brand"><Logo size={24} />Basket Builder</a>
         <span className="appnote">Prices, volume and order book depth from CoinGecko</span>
       </header>
 
