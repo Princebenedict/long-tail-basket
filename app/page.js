@@ -34,7 +34,7 @@ const problems = [
 ];
 const feats = [
   ["Builds from your rules", "Theme, market cap band, volume floor, ranking and weighting."],
-  ["Reads real depth", "CoinGecko order book depth per venue sets slippage at your size."],
+  ["Reads real depth", "CoinGecko exchange order book depth, or Solana DEX pool reserves from the CoinGecko onchain API, sets slippage at your size."],
   ["Shows both outcomes", "Paper return and realizable return, with the gap filled in."],
   ["Points at what fills", "Every token gets an executability score and a size it can take."],
   ["Exports the result", "Copy the list or JSON, or download a CSV."],
@@ -47,9 +47,9 @@ const steps = [
 ];
 const faqs = [
   ["Is this a price quote?", "No. It is an estimate built from a current CoinGecko depth snapshot. Use it to compare baskets and sizes, not to promise fills."],
-  ["Where does the data come from?", "Market cap, volume and price history come from the CoinGecko API. Slippage comes from per-venue order book depth, summed across live venues with a 20 percent routing haircut."],
+  ["Where does the data come from?", "Market cap, volume and price history come from the CoinGecko API, and Solana pool data comes from the CoinGecko onchain API. Slippage comes from per-venue order book depth, summed across live venues with a 20 percent routing haircut."],
   ["What happens to tokens with no depth data?", "They are skipped and listed. Nothing is filled in with guesses."],
-  ["Does it cover DEX pools?", "Not yet. It uses centralized venue depth. DEX pool liquidity is the next addition."],
+  ["Does it cover Solana?", "Yes. Switch the liquidity source to Solana DEX pools and the basket is built from onchain Solana pools. Slippage is modeled from pool reserves, and every token links to its pool and exports with its mint address."],
 ];
 
 const Shape = ({ k, c }) => <i className={`shape ${k} ${c || ""}`} aria-hidden="true" />;

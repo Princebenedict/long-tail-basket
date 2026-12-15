@@ -35,7 +35,7 @@ const tier = (s) => (s >= 70 ? "clean" : s >= 40 ? "workable" : "thin");
 const tierLabel = { clean: "Clean fill", workable: "Workable", thin: "Thin book" };
 
 export default function Dashboard() {
-  const [f, setF] = useState({ category: "", band: 1, vol: 1, count: 8, weighting: "equal", ranking: "volume", size: 2, lookback: 30, feeBps: 10 });
+  const [f, setF] = useState({ source: "cex", category: "", band: 1, vol: 1, count: 8, weighting: "equal", ranking: "volume", size: 2, lookback: 30, feeBps: 10 });
   const [state, setState] = useState({ status: "idle" });
   const [copied, setCopied] = useState("");
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.type === "range" || e.target.tagName === "SELECT" ? (isNaN(e.target.value) || e.target.value === "" ? e.target.value : Number(e.target.value)) : e.target.value }));
@@ -48,7 +48,7 @@ export default function Dashboard() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          category: f.category, minMcap: BANDS[f.band].min, maxMcap: BANDS[f.band].max, minVol: VOLS[f.vol],
+          source: f.source, category: f.source === "solana" ? "" : f.category, minMcap: BANDS[f.band].min, maxMcap: BANDS[f.band].max, minVol: VOLS[f.vol],
           count: f.count, weighting: f.weighting, ranking: f.ranking, sizeUsd: SIZES[f.size], lookback: f.lookback, feeBps: f.feeBps,
         }),
       });
@@ -68,8 +68,8 @@ export default function Dashboard() {
     return {
       list: rows.map((r) => `${r.symbol}  ${(r.weight * 100).toFixed(1)}%  ${usd(r.allocUsd)}  round trip ${r.roundTripBps.toFixed(0)} bps`).join("\n"),
       json: JSON.stringify({ generatedAt: data.asOf, sizeUsd: data.filters.sizeUsd, lookbackDays: data.filters.lookback, components: rows.map((r) => ({ id: r.id, symbol: r.symbol, weight: +r.weight.toFixed(4), allocUsd: Math.round(r.allocUsd), roundTripBps: Math.round(r.roundTripBps) })) }, null, 2),
-      csv: ["symbol,coingecko_id,weight,alloc_usd,buy_bps,sell_bps,round_trip_bps,capacity_usd,paper_return,realizable_return,score",
-        ...rows.map((r) => [r.symbol, r.id, r.weight.toFixed(4), r.allocUsd.toFixed(0), r.buyBps.toFixed(1), r.sellBps.toFixed(1), r.roundTripBps.toFixed(1), r.capacityUsd.toFixed(0), r.theoRet.toFixed(4), r.realRet.toFixed(4), r.score].join(","))].join("\n"),
+      csv: ["symbol,coingecko_id,solana_mint,pool,weight,alloc_usd,buy_bps,sell_bps,round_trip_bps,capacity_usd,paper_return,realizable_return,score",
+        ...rows.map((r) => [r.symbol, r.id, r.mint || "", r.pool || "", r.weight.toFixed(4), r.allocUsd.toFixed(0), r.buyBps.toFixed(1), r.sellBps.toFixed(1), r.roundTripBps.toFixed(1), r.capacityUsd.toFixed(0), r.theoRet.toFixed(4), r.realRet.toFixed(4), r.score].join(","))].join("\n"),
     };
   }, [data]);
 
@@ -99,8 +99,14 @@ export default function Dashboard() {
       <div className="layout">
         <form className="panel controls" onSubmit={build}>
           <h2>Basket rules</h2>
+          <label>Liquidity source
+            <select value={f.source} onChange={(e) => setF((p) => ({ ...p, source: e.target.value, feeBps: e.target.value === "solana" ? 25 : 10 }))}>
+              <option value="cex">Exchange order books</option>
+              <option value="solana">Solana DEX pools (onchain)</option>
+            </select>
+          </label>
           <label>Theme
-            <select value={f.category} onChange={set("category")}>{THEMES.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}</select>
+            <select value={f.category} onChange={set("category")} disabled={f.source === "solana"}>{THEMES.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}</select>
           </label>
           <label>Market cap band
             <select value={f.band} onChange={set("band")}>{BANDS.map((b, i) => <option key={i} value={i}>{b.l}</option>)}</select>
@@ -185,11 +191,11 @@ export default function Dashboard() {
                 <div className="phead"><h2>Components</h2><span className="sub">Sorted by how cleanly they fill</span></div>
                 <div className="tablewrap">
                   <table>
-                    <thead><tr><th>Token</th><th>Weight</th><th>Size</th><th>2% depth</th><th>Round trip</th><th>Paper</th><th>Realizable</th><th>Fits up to</th><th>Executability</th></tr></thead>
+                    <thead><tr><th>Token</th><th>Weight</th><th>Size</th><th>{data.filters.source === "solana" ? "Pool depth" : "2% depth"}</th><th>Round trip</th><th>Paper</th><th>Realizable</th><th>Fits up to</th><th>Executability</th></tr></thead>
                     <tbody>
                       {data.rows.map((r, i) => (
                         <tr key={r.id}>
-                          <td><div className="tok">{r.image && <img src={r.image} alt="" width="22" height="22" />}<div><b>{r.symbol}</b><small>{r.name}</small></div>{i < 3 && <span className="best">Top fill</span>}</div></td>
+                          <td><div className="tok">{r.image && <img src={r.image} alt="" width="22" height="22" />}<div>{r.pool ? <a className="toklink" href={`https://www.geckoterminal.com/solana/pools/${r.pool}`} target="_blank" rel="noreferrer"><b>{r.symbol}</b></a> : <b>{r.symbol}</b>}<small>{r.name}</small></div>{i < 3 && <span className="best">Top fill</span>}</div></td>
                           <td>{(r.weight * 100).toFixed(1)}%</td>
                           <td>{usd(r.allocUsd)}</td>
                           <td title={`Buy side ${usd(r.depthUp)}, sell side ${usd(r.depthDown)}. ${r.venues} venues, ${(r.topShare * 100).toFixed(0)}% of volume on ${r.topVenue}`}>{usd(Math.min(r.depthUp, r.depthDown))}</td>
@@ -230,7 +236,11 @@ export default function Dashboard() {
 
               <section className="method">
                 <h3>How these numbers are built</h3>
-                <p>{data.passedCount} of {data.universeCount} tokens passed your filters. Depth is the USD needed to move price 2% on each venue, summed across the top venues and haircut by 20% for routing. Slippage grows with order size relative to that depth, and gets worse once an order exceeds it. Half the quoted spread and your fee are added on each side. Paper return uses daily mid prices. Realizable return applies entry cost, then exit cost on the value you would be selling on each day. Depth is today's snapshot, so older windows may overstate how liquid the book was. This is an estimate, not a quote.</p>
+                {data.filters.source === "solana" ? (
+                  <p>{data.passedCount} Solana tokens passed your filters, drawn from the top {data.universeCount} pools by 24h volume on the CoinGecko onchain API. Each token is priced through its deepest pool. Pool reserves are split evenly between the two sides, and slippage follows a constant product curve: spending S against a quote reserve Q keeps Q / (S + Q) of the value, then your swap fee is added. Paper return uses daily pool closes. Realizable return applies entry cost, then exit cost on the value sold on each day. Concentrated liquidity pools can hold less usable depth near the price than their total reserves suggest, and reserves are today's snapshot, so older windows may overstate liquidity. This is an estimate, not a quote.</p>
+                ) : (
+                  <p>{data.passedCount} of {data.universeCount} tokens passed your filters. Depth is the USD needed to move price 2% on each venue, summed across the top venues and haircut by 20% for routing. Slippage grows with order size relative to that depth, and gets worse once an order exceeds it. Half the quoted spread and your fee are added on each side. Paper return uses daily mid prices. Realizable return applies entry cost, then exit cost on the value you would be selling on each day. Depth is today's snapshot, so older windows may overstate how liquid the book was. This is an estimate, not a quote.</p>
+                )}
                 {data.excluded.filter((e) => !e.reason.startsWith("Spare")).length > 0 && (
                   <p className="muted">Skipped for missing data: {data.excluded.filter((e) => !e.reason.startsWith("Spare")).map((e) => `${(e.symbol || e.id).toString().toUpperCase()} (${e.reason.toLowerCase()})`).join(", ")}.</p>
                 )}

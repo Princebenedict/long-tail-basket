@@ -29,5 +29,9 @@ Build a basket of long-tail tokens from your own rules, then compare the paper r
 ## Limits
 
 - Depth is today's snapshot applied to the whole window
-- Centralized venue depth only. DEX pool depth (GeckoTerminal) is not included yet
+- Solana pool mode treats reserves as a constant product pool, so concentrated liquidity pools can be overstated
 - Tokens with no usable depth are skipped and listed, never filled with guesses
+
+## Solana mode
+
+Switch "Liquidity source" to Solana DEX pools. The universe comes from `/onchain/networks/solana/pools` (top pools by 24h volume, with base token and dex), price history from `/onchain/networks/solana/pools/{pool}/ohlcv/day`. Each token is priced through its deepest pool. Slippage on a pool with quote reserve Q is S / (S + Q) for an order of S dollars. Exports include the Solana mint and pool address, and each token links to its pool on GeckoTerminal.
