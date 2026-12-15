@@ -211,3 +211,5 @@ tbody tr { transition: background .15s; } tbody tr:hover { background: var(--cre
 .band.nav > .wrap { padding-top: 12px; padding-bottom: 12px; }
 .toklink:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
 select:disabled { background-color: var(--muted); cursor: not-allowed; opacity: .6; }
+.notice { background: var(--yellow); border: var(--b) solid var(--fg); box-shadow: 4px 4px 0 0 var(--fg); padding: 14px 18px; font-size: 14px; }
+.notice b { font-weight: 900; text-transform: uppercase; }

@@ -118,7 +118,7 @@ export default function Dashboard() {
             <select value={f.ranking} onChange={set("ranking")}>
               <option value="volume">Highest 24h volume</option>
               <option value="turnover">Highest volume to market cap</option>
-              <option value="momentum">Strongest 7d momentum</option>
+              <option value="momentum">{f.source === "solana" ? "Strongest 24h momentum" : "Strongest 7d momentum"}</option>
             </select>
           </label>
           <label>Components <output>{f.count}</output>
@@ -178,6 +178,12 @@ export default function Dashboard() {
                 <div className="kpi"><span>Round trip cost</span><strong>{data.totals.roundTripBps.toFixed(0)} bps</strong><em>weighted, at {usd(data.filters.sizeUsd)}</em></div>
                 <div className="kpi"><span>Basket fits up to</span><strong>{usd(data.totals.basketCapacity)}</strong><em>before any leg passes 100 bps round trip</em></div>
               </section>
+
+              {data.rows.length < data.filters.count && (
+                <section className="notice">
+                  <b>Only {data.rows.length} of {data.filters.count} requested tokens passed.</b> Widen the market cap band, lower the minimum volume or use a smaller component count to fill the basket.
+                </section>
+              )}
 
               <section className="panel">
                 <div className="phead">
